@@ -1808,6 +1808,8 @@ body,.clinic{font-feature-settings:normal}
 .c-msg .c-mhist li>.c-src{display:block;width:auto;height:auto;padding:0;margin:0;border-radius:0;background:none;box-shadow:none;text-align:left;font-size:12px;line-height:1.4}
 .c-mhist li p{margin-top:1px;color:var(--ink-2)}
 .c-mhist li.cur p{color:var(--ink)}
+.hd-top{align-items:center}
+.hd-av{width:40px;height:40px;font-size:14px;margin-top:0}
 </style>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0B0C">
@@ -2918,7 +2920,7 @@ function todayHTML() {
 }
 const PREV_WEEK = [[1, 1, 1], [1, 1, 1], [1, 1, 0], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 2, 1]]; /* Oct 26 to Nov 1; 2 = rest day */
 function phaseHeadHTML() {
-  return `<div class="hd-wk"><span class="num">Week 13</span></div>`;
+  return '';
 }
 function streakHTML() {
   /* rolling 7 days: green = every scheduled session, yellow = some, red = none. Only red resets the streak. */
