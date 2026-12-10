@@ -1814,6 +1814,34 @@ body,.clinic{font-feature-settings:normal}
 .hd-brand .wm{font-size:16px}
 .hd-brand+.hd-date{display:block;margin-top:9px}
 .hd-av{width:40px;height:40px;font-size:14px;margin-top:0}
+
+/* ================= clinician: form videos ================= */
+.c-fv-f{margin:4px 0 2px}
+.c-fv{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px;margin-top:12px;align-items:start}
+.c-fv .c-fv-vid{max-width:none;width:100%;background:#0E0E0F;border-radius:12px}
+.c-fv-poster{position:absolute;inset:0;width:100%;display:grid;place-items:center;background:#0E0E0F;cursor:pointer}
+.c-fv-pose{width:54%;height:auto;opacity:.85}
+.c-fv-play{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(239,236,230,.94);color:#0B0B0C;display:grid;place-items:center;padding-left:3px;transition:transform .15s}
+.c-fv-poster:hover .c-fv-play{transform:scale(1.06)}
+.c-fv-dur{position:absolute;right:10px;bottom:10px;font-size:11.5px;font-weight:600;color:#EFECE6;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.c-fv-pause{position:absolute;left:10px;bottom:10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#EFECE6}
+.c-fv-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px}
+.c-fv-meta b{font-weight:600;font-size:14.5px}
+.c-fv-fb{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.c-fv-fb p{font-size:13.5px}
+.c-fv-note{padding:8px 11px;border-radius:10px;background:var(--raise)}
+.c-fv-note p{margin-top:2px;color:var(--ink)}
+.c-fv-chips{margin-top:12px}
+.c-fv-compose{margin-top:10px}
+.c-fv-list{display:flex;flex-direction:column;gap:2px}
+.c-fv-row{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:10px;text-align:left;transition:background .15s}
+.c-fv-row:hover{background:var(--raise)}
+.c-fv-row.sel{background:var(--raise);box-shadow:inset 0 0 0 1px var(--line-2)}
+.c-fv-row b{display:block;font-weight:560;font-size:13.5px}
+.c-fv-row .c-src{display:block;margin-top:1px}
+.c-fv-row .thumb{background:#161617;border-radius:9px}
+.c-fv-st{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.c-fv-st.new{color:var(--green);font-weight:600}
 </style>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0B0C">
@@ -4255,6 +4283,14 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); MSGED.edit = null; rerenderThreads(); }
 }, true);
 document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('c-medit')) fitTA(e.target); });
+/* John's earlier form recordings, oldest first. New ones are added when he records a set in a guided session. */
+S.videos = S.videos || [];
+S.videos.unshift(
+  { id: 'h4', ex: 'stepdown', name: 'Step-downs', set: 1, dur: 19, day: 'Fri Oct 30', time: '10:20 AM', seen: true, notes: [{ text: 'Keep the knee over your second toe.', time: 'Fri Oct 30, 2:05 PM' }] },
+  { id: 'h3', ex: 'slr', name: 'Straight leg raises', set: 3, dur: 22, day: 'Mon Nov 2', time: '9:12 AM', seen: true, notes: [] },
+  { id: 'h2', ex: 'balance', name: 'Single-leg balance', set: 1, dur: 31, day: 'Wed Nov 4', time: '4:05 PM', seen: true, notes: [{ text: 'Looks good. Keep it up.', time: 'Wed Nov 4, 6:40 PM' }] },
+  { id: 'h1', ex: 'stepdown', name: 'Step-downs', set: 2, dur: 24, day: 'Thu Nov 5', time: '10:38 AM', seen: false, notes: [] }
+);
 const Clinic = (() => {
   let root, main, open = null; /* { id, mode } for the flag editor that's expanded */
   let addingTest = false, advancing = false;
@@ -4563,6 +4599,46 @@ const Clinic = (() => {
         ${c.tests.map(([n, l, p, d, m]) => `<tr><td>${n}</td><td><b>${l}</b></td><td>${p}</td><td>${d}</td><td class="c-src">${m}</td></tr>`).join('')}</tbody></table></section>`;
   }
 
+  let fvSel = null, fvPlay = null, fvFilter = 'All';
+  const FV_PLAY = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  const FV_PAUSE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  const fvWhen = v => `${v.day || 'Today'}, ${v.time}`;
+  const fvDur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const fvNew = v => !v.seen && !(v.notes && v.notes.length);
+  function fvHTML() {
+    const all = [...(S.videos || [])].reverse();
+    const head = n => `<div class="c-sec-h"><h2>Form videos</h2><span class="c-src">${n}</span></div>`;
+    if (!all.length) return head('') + '<p class="c-note" style="margin-top:0">No recordings yet. When John records a set in a guided session, it shows up here.</p>';
+    const names = [...new Set(all.map(v => v.name))], nNew = all.filter(fvNew).length;
+    if (fvFilter !== 'All' && !names.includes(fvFilter)) fvFilter = 'All';
+    const list = fvFilter === 'All' ? all : all.filter(v => v.name === fvFilter);
+    const v = list.find(x => x.id === fvSel) || list[0], e = findX(v.ex), playing = fvPlay === v.id;
+    const frame = v.url ? `<video src="${v.url}" controls playsinline></video>`
+      : playing ? `<svg viewBox="0 -14 300 236" class="demo" id="cFvSvg"></svg><span class="rec-sim">Simulated clip</span><button class="c-fv-pause" data-cact="fvPlay" data-id="${v.id}" aria-label="Pause">${FV_PAUSE}</button>`
+      : `<button class="c-fv-poster" data-cact="fvPlay" data-id="${v.id}" aria-label="Play ${esc(v.name)}, set ${v.set}">${e ? `<svg viewBox="0 0 66 66" class="pose c-fv-pose">${POSES[e.pose]}</svg>` : ''}<span class="c-fv-play">${FV_PLAY}</span><span class="c-fv-dur">${fvDur(v.dur)}</span></button>`;
+    const notes = (v.notes || []).map(n => `<div class="c-fv-note"><span class="c-src">Your feedback, ${n.time}</span><p>${esc(n.text)}</p></div>`).join('');
+    return `${head(`${all.length} recordings${nNew ? `, ${nNew} new` : ''}. Recorded by John in guided sessions.`)}
+      ${names.length > 1 ? `<div class="c-chips c-fv-f">${['All', ...names].map(n => `<button class="c-chip ${fvFilter === n ? 'on' : ''}" data-cact="fvFilter" data-v="${esc(n)}">${n}</button>`).join('')}</div>` : ''}
+      <div class="c-fv">
+        <div class="c-fv-player">
+          <div class="c-vid c-fv-vid">${frame}</div>
+          <div class="c-fv-meta"><b>${esc(v.name)}, set ${v.set}</b><span class="c-src">${fvWhen(v)}, ${fvDur(v.dur)}</span></div>
+          <div class="c-fv-fb">${notes || '<p class="c-src">No feedback on this recording yet.</p>'}</div>
+          <div class="c-chips c-fv-chips">${['Looks good. Keep it up.', 'Slow down on the way down.', 'Keep the knee over your second toe.'].map(t => `<button class="c-chip" data-cact="fvChip" data-id="${v.id}" data-t="${t}">${t}</button>`).join('')}</div>
+          <div class="c-compose c-fv-compose"><input class="c-input" id="cFvMsg" data-id="${v.id}" placeholder="Write feedback to John on this set"><button class="c-btn pri" data-cact="fvSend" data-id="${v.id}">Send</button></div>
+          ${fvNew(v) ? `<div class="c-actions"><button class="c-btn" data-cact="fvSeen" data-id="${v.id}">Mark reviewed</button></div>` : ''}
+        </div>
+        <div class="c-fv-list" role="list">${list.map(x => { const xe = findX(x.ex); return `<button class="c-fv-row ${x.id === v.id ? 'sel' : ''}" role="listitem" data-cact="fvSel" data-id="${x.id}" aria-current="${x.id === v.id}">${xe ? thumbHTML(xe, 44) : ''}<span class="grow"><b>${esc(x.name)}, set ${x.set}</b><span class="c-src">${fvWhen(x)}, ${fvDur(x.dur)}</span></span><span class="c-fv-st ${fvNew(x) ? 'new' : ''}">${fvNew(x) ? 'New' : 'Reviewed'}</span></button>`; }).join('')}</div>
+      </div>`;
+  }
+  function fvFeedback(id, t) {
+    const v = S.videos.find(x => x.id === id); (v.notes = v.notes || []).push({ text: t, time: simTime() }); v.seen = true;
+    const label = `${v.name}, set ${v.set}`, f = S.flags.find(x => x.vid === v.id && x.status === 'open');
+    if (f) resolve(f.id, `You replied: “${t}”`, 'Form check', `${label}: ${t}`);
+    else { Athlete.notify('Form check', `${label}: ${t}`); Athlete.refresh(); render(); }
+    toast('Feedback sent to John');
+  }
+
   function render() {
     if (!root) return;
     const st = main ? main.scrollTop : 0, openFlags = S.flags.filter(f => f.status === 'open');
@@ -4576,6 +4652,7 @@ const Clinic = (() => {
         ${S.flags.map(flagHTML).join('')}</section>
       <section class="c-sec">${adherenceHTML()}</section>
       <section class="c-sec">${planHTML()}</section>
+      <section class="c-sec c-fvs">${fvHTML()}</section>
       <section class="c-sec">${milestoneHTML()}</section>
       <section class="c-sec">${trendsHTML()}</section>
       <section class="c-sec">${wearHTML()}</section>
@@ -4585,6 +4662,7 @@ const Clinic = (() => {
     main.scrollTop = st;
     S.flags.forEach(f => (f.fresh = false));
     const vs = $('#cVidSvg', main); if (vs) { const f = S.flags.find(x => open && x.id === open.id), v = (S.videos || []).find(x => x.id === f.vid), e = findX(v.ex); Demo.mount(vs, v.ex, e.segs[0], GRAD.at(.46)); }
+    else { const fs = $('#cFvSvg', main), fv = fs && S.videos.find(x => x.id === fvPlay), fe = fv && findX(fv.ex); if (fe && Demo.mount(fs, fv.ex, fe.segs[0], GRAD.at(.46)) === false) { fvPlay = null; render(); } }
   }
   function resolve(id, text, label, msg) {
     const f = S.flags.find(x => x.id === id); f.status = 'done'; f.response = `${text}, ${simTime()}`; open = null;
@@ -4592,6 +4670,12 @@ const Clinic = (() => {
     Athlete.refresh(); render();
   }
   const ACT = {
+    fvSel: el => { if (fvPlay) Demo.stop(); fvSel = el.dataset.id; fvPlay = null; render(); },
+    fvFilter: el => { if (fvPlay) Demo.stop(); fvFilter = el.dataset.v; fvSel = null; fvPlay = null; render(); },
+    fvPlay: el => { const id = el.dataset.id; if (fvPlay === id) { fvPlay = null; Demo.stop(); } else fvPlay = id; render(); },
+    fvChip: el => fvFeedback(el.dataset.id, el.dataset.t),
+    fvSend: el => { const i = $('#cFvMsg', main), t = i.value.trim(); if (!t) { i.focus(); return; } fvFeedback(el.dataset.id, t); },
+    fvSeen: el => { const v = S.videos.find(x => x.id === el.dataset.id); v.seen = true; const f = S.flags.find(x => x.vid === v.id && x.status === 'open'); if (f) resolve(f.id, 'Marked reviewed'); else render(); toast('Marked reviewed'); },
     chatFull: () => { chatFull = !chatFull; render(); const m = $('.c-chat-full .c-msgs', root); if (m) m.scrollTop = m.scrollHeight; if (chatFull) setTimeout(() => { const i = $('#cCoachMsg'); i && i.focus(); }, 30); },
     cchip: el => { const i = $('#cCoachMsg'); i.value = el.textContent; i.focus(); },
     cmsg: () => { const i = $('#cCoachMsg'), t = i.value.trim(); if (!t) { i.focus(); return; }
@@ -4614,7 +4698,7 @@ const Clinic = (() => {
     open: el => { open = { id: el.dataset.id, mode: el.dataset.mode }; render(); },
     cancel: () => { open = null; Demo.stop(); render(); },
     pick: el => { picks[el.dataset.name] = el.dataset.v; render(); },
-    vreply: el => { const f = S.flags.find(x => x.id === el.dataset.id); Demo.stop(); resolve(f.id, `You replied: “${el.dataset.t}”`, 'Form check', `${f.title.replace('Form video: ', '')}: ${el.dataset.t}`); },
+    vreply: el => { const f = S.flags.find(x => x.id === el.dataset.id); Demo.stop(); const vv = (S.videos || []).find(x => x.id === f.vid); if (vv) { (vv.notes = vv.notes || []).push({ text: el.dataset.t, time: simTime() }); vv.seen = true; } resolve(f.id, `You replied: “${el.dataset.t}”`, 'Form check', `${f.title.replace('Form video: ', '')}: ${el.dataset.t}`); },
     send: el => { const t = $('#cReply').value.trim(); if (!t) return;
       const cf = S.flags.find(x => x.id === el.dataset.id);
       if (cf && cf.kind === 'coach') { const q = S.coachQs.find(x => x.fid === cf.id); q.answer = t; q.atime = simTime(); coachThread().push({ from: 'pt', text: t, time: q.atime }); resolve(cf.id, 'You replied to Coach Dunn'); if (window.Coach) Coach.render(); return; }
@@ -4682,7 +4766,7 @@ const Clinic = (() => {
         <main class="c-main" id="cMain"></main>
       </div>`;
     main = $('#cMain');
-    root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'cCoachMsg') { e.preventDefault(); ACT.cmsg(); } });
+    root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'cCoachMsg') { e.preventDefault(); ACT.cmsg(); } if (e.key === 'Enter' && e.target.id === 'cFvMsg') { e.preventDefault(); ACT.fvSend(e.target); } });
     root.addEventListener('input', e => {
       if (e.target.id !== 'cLibQ') return; libQ = e.target.value; const q = libQ.toLowerCase();
       $$('.c-lib-r', root).forEach(r => (r.hidden = !!q && !r.dataset.name.includes(q)));
