@@ -1,0 +1,141 @@
+/* Baseline staff demo: full-window layout, light theme, settings and account controls.
+   Loaded after the demo's own styles, so equal selectors here win. */
+
+/* ---------- shell: the staff view fills the browser ---------- */
+html body.bl-staff{background:var(--bg)}
+html body.bl-staff .stage-bar,html body.bl-staff .fs-btn{display:none!important}
+html body.bl-staff .clinic{position:fixed;inset:0;z-index:60;border-radius:0;box-shadow:none;zoom:var(--bl-z,1);width:calc(100vw / var(--bl-z,1));height:calc(100dvh / var(--bl-z,1))}
+html body.bl-staff .c-main{padding:26px 32px 64px}
+html body.bl-staff .c-main>*{max-width:1040px;margin-left:auto;margin-right:auto}
+html body.bl-staff .c-main>.c-chat-full{max-width:none}
+html.bl-wait body{visibility:hidden}
+
+/* ---------- dark: small refinements ---------- */
+html:not([data-theme=light]) body.bl-staff .clinic{--line:#1A2532;--line-2:#2A3A4C;--ink-3:#6A7B8E}
+.clinic .c-sec{border-top-color:var(--line)}
+.clinic .c-plan input[type=checkbox],.clinic input[type=radio]{accent-color:#2E8A5C;width:16px;height:16px}
+
+/* ---------- light theme ---------- */
+html[data-theme=light] body.bl-staff{background:#F6F7F9}
+html[data-theme=light] .clinic{
+  --bg:#FFFFFF;--raise:#F3F5F8;--raise-2:#E9EDF2;--line:#E4E8ED;--line-2:#CFD7E0;
+  --ink:#16202B;--ink-2:#556172;--ink-3:#738091;--chalk:#16202B;--on-chalk:#FFFFFF;
+  --red:#BF463C;--amber:#A8661C;--green:#2A8456;--sore:#3B74B3;
+  color-scheme:light}
+html[data-theme=light] .clinic .c-top{background:#FFFFFF}
+html[data-theme=light] .clinic .c-side{background:#F7F8FA;border-right-color:var(--line)}
+html[data-theme=light] .clinic .c-search{background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--line)}
+html[data-theme=light] #clinic .c-main,html[data-theme=light] #coach .c-main{background:#FFFFFF}
+html[data-theme=light] #clinic .c-pt.sel,html[data-theme=light] #coach .c-pt.sel{border-left-color:#2A8456;background:#E9F3EE}
+html[data-theme=light] #clinic .avatar,html[data-theme=light] #coach .avatar{background:#E3F1E9;box-shadow:inset 0 0 0 1px #B9DCC8;color:#1E5E3E}
+html[data-theme=light] .clinic .sim-chip{color:#2F5E96;background:rgba(61,123,189,.12)}
+html[data-theme=light] .clinic .c-vok{color:#2A8456}
+html[data-theme=light] .clinic .c-ms-bar i.ok{background:#3E9B6B}
+html[data-theme=light] .clinic .c-area{fill:rgba(59,116,179,.07)}
+html[data-theme=light] .clinic .c-btn:not(.pri){background:#FFFFFF}
+html[data-theme=light] .clinic .c-btn:not(.pri):hover{background:var(--raise)}
+html[data-theme=light] .clinic .c-input{background:#FFFFFF}
+html[data-theme=light] .clinic .c-chip{background:var(--raise)}
+html[data-theme=light] .clinic .c-chip.on{background:var(--chalk);color:var(--on-chalk)}
+html[data-theme=light] .clinic .c-glance [style*="#8FB0D6" i]{--k:#3B6EA5!important}
+html[data-theme=light] .clinic .c-pt{fill:#3A4655}
+html[data-theme=light] .clinic .c-zc-svg circle.c-pt:last-of-type{stroke:rgba(22,32,43,.14)}
+html[data-theme=light] .clinic .c-main{scrollbar-color:#C9D1DA transparent}
+html[data-theme=light] .clinic ::selection{background:#CFE3F7}
+html[data-theme=light] .clinic .c-msg.me>div{background:#E5F2EB;box-shadow:inset 0 0 0 1px #CBE3D6}
+
+/* ---------- header controls ---------- */
+.bl-hbtn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--ink-2);flex:none;transition:background .15s,color .15s}
+.bl-hbtn:hover{background:var(--raise);color:var(--ink)}
+.bl-hbtn svg{width:17px;height:17px}
+.bl-acct{display:flex;align-items:center;gap:9px;height:38px;padding:0 8px 0 5px;border-radius:10px;color:var(--ink);font-size:13.5px;font-weight:500;transition:background .15s}
+.bl-acct:hover,.bl-acct[aria-expanded=true]{background:var(--raise)}
+.bl-acct .avatar{width:28px;height:28px;font-size:11px}
+.bl-acct .bl-chev{width:14px;height:14px;color:var(--ink-3);transition:transform .15s}
+.bl-acct[aria-expanded=true] .bl-chev{transform:rotate(180deg)}
+.clinic .c-top{gap:10px}
+.clinic .c-top .sim-chip{margin-right:4px}
+
+/* ---------- account menu ---------- */
+.bl-menu{position:fixed;z-index:200;min-width:248px;padding:6px;border-radius:12px;background:var(--bl-pop);color:var(--bl-ink);box-shadow:0 0 0 1px var(--bl-pop-line),0 18px 40px -12px rgba(0,0,0,.45);font-size:14px;opacity:0;transform:translateY(-4px);transition:opacity .12s,transform .12s;pointer-events:none}
+.bl-menu.open{opacity:1;transform:none;pointer-events:auto}
+.bl-menu-h{padding:10px 10px 12px;border-bottom:1px solid var(--bl-pop-line);margin-bottom:6px}
+.bl-menu-h b{display:block;font-weight:600}
+.bl-menu-h span{display:block;font-size:12.5px;color:var(--bl-ink-2);margin-top:2px}
+.bl-menu button{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;color:var(--bl-ink);font-size:14px;text-align:left}
+.bl-menu button:hover,.bl-menu button:focus-visible{background:var(--bl-pop-hover);outline:none}
+.bl-menu button svg{width:16px;height:16px;color:var(--bl-ink-2);flex:none}
+.bl-menu kbd{margin-left:auto;font:inherit;font-size:12px;color:var(--bl-ink-3)}
+
+/* shared tokens for menu, dialog and toast (outside .clinic) */
+:root{--bl-pop:#111A25;--bl-pop-line:#243244;--bl-pop-hover:#1A2533;--bl-ink:#E8EDF2;--bl-ink-2:#93A3B5;--bl-ink-3:#66778A;--bl-field:#0B121B;--bl-accent:#2E8A5C}
+html[data-theme=light]{--bl-pop:#FFFFFF;--bl-pop-line:#E1E6EC;--bl-pop-hover:#F2F4F7;--bl-ink:#16202B;--bl-ink-2:#556172;--bl-ink-3:#8590A0;--bl-field:#F3F5F8}
+
+/* ---------- settings dialog ---------- */
+.bl-dlg{margin:auto;width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:0;border:0;border-radius:16px;background:var(--bl-pop);color:var(--bl-ink);box-shadow:0 0 0 1px var(--bl-pop-line),0 30px 80px -20px rgba(0,0,0,.55);font-family:'IBM Plex Sans',ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;overflow:auto}
+.bl-dlg::backdrop{background:rgba(3,7,12,.55);backdrop-filter:blur(2px)}
+html[data-theme=light] .bl-dlg::backdrop{background:rgba(22,32,43,.28)}
+.bl-dlg[open]{animation:bl-in .16s ease-out}
+@keyframes bl-in{from{opacity:0;transform:translateY(6px) scale(.99)}}
+.bl-dlg-h{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 8px}
+.bl-dlg-h h2{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.bl-x{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--bl-ink-2)}
+.bl-x:hover{background:var(--bl-pop-hover);color:var(--bl-ink)}
+.bl-grp{padding:14px 22px 16px}
+.bl-grp+.bl-grp{border-top:1px solid var(--bl-pop-line)}
+.bl-grp h3{font-size:12.5px;font-weight:600;color:var(--bl-ink-2);margin-bottom:6px}
+.bl-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}
+.bl-row>span{display:flex;flex-direction:column}
+.bl-row>span small{font-size:12.5px;color:var(--bl-ink-3);margin-top:1px}
+.bl-seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--bl-field);box-shadow:inset 0 0 0 1px var(--bl-pop-line);flex:none}
+.bl-seg button{height:30px;padding:0 13px;border-radius:7px;font-size:13px;font-weight:500;color:var(--bl-ink-2);display:inline-flex;align-items:center;gap:6px}
+.bl-seg button svg{width:14px;height:14px}
+.bl-seg button:hover{color:var(--bl-ink)}
+.bl-seg button[aria-pressed=true]{background:var(--bl-pop);color:var(--bl-ink);box-shadow:0 0 0 1px var(--bl-pop-line),0 1px 2px rgba(0,0,0,.12)}
+html:not([data-theme=light]) .bl-seg button[aria-pressed=true]{background:#223042;box-shadow:none}
+.bl-who{display:flex;align-items:center;gap:12px}
+.bl-who .bl-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:color-mix(in srgb,#3E9B6B 18%,var(--bl-pop));color:var(--bl-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,#3E9B6B 45%,transparent)}
+.bl-who b{display:block;font-weight:600}
+.bl-who small{font-size:12.5px;color:var(--bl-ink-2)}
+.bl-btn{height:34px;padding:0 14px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--bl-ink);box-shadow:inset 0 0 0 1px var(--bl-pop-line);flex:none;transition:background .15s}
+.bl-btn:hover{background:var(--bl-pop-hover)}
+.bl-btn.warn{color:#D7655B}
+html[data-theme=light] .bl-btn.warn{color:#B7443A}
+.bl-note{font-size:13px;color:var(--bl-ink-2);line-height:1.5;max-width:300px}
+.bl-dlg button:focus-visible,.bl-menu button:focus-visible,.bl-hbtn:focus-visible,.bl-acct:focus-visible{outline:2px solid #6FA0D0;outline-offset:2px}
+
+/* ---------- toast (the demo's own toast lives inside the hidden phone) ---------- */
+.bl-toast{position:fixed;left:50%;top:68px;z-index:300;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:11px 16px 11px 13px;border-radius:12px;background:var(--bl-pop);color:var(--bl-ink);box-shadow:0 0 0 1px var(--bl-pop-line),0 16px 40px -12px rgba(0,0,0,.5);font:500 14px/1.35 'IBM Plex Sans',ui-sans-serif,-apple-system,'Segoe UI',sans-serif;transform:translate(-50%,-8px);opacity:0;transition:opacity .18s,transform .18s;pointer-events:none}
+.bl-toast.show{opacity:1;transform:translate(-50%,0)}
+.bl-toast i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--bl-accent);color:#fff;flex:none}
+.bl-toast i svg{width:12px;height:12px}
+
+/* ---------- working search ---------- */
+.clinic .bl-search{gap:8px;cursor:text;transition:box-shadow .15s}
+.clinic .bl-search svg{width:15px;height:15px;color:var(--ink-3);flex:none}
+.clinic .bl-search input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;color:var(--ink);font:inherit;font-size:13.5px}
+.clinic .bl-search input::placeholder{color:var(--ink-3)}
+.clinic .bl-search input::-webkit-search-cancel-button{display:none}
+.clinic .bl-search:focus-within{box-shadow:inset 0 0 0 1px #6FA0D0,0 0 0 3px rgba(111,160,208,.18)}
+.clinic .bl-search kbd{font:inherit;font-size:11.5px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:5px;padding:0 5px;line-height:17px}
+.clinic .bl-search:focus-within kbd{display:none}
+.bl-empty{padding:14px 16px;font-size:13px;color:var(--ink-3)}
+
+/* ---------- phones: athlete list as a drawer ---------- */
+body.mob.bl-staff .clinic .c-top .c-brand span{display:none}
+body.mob.bl-staff .clinic .bl-acct .bl-name,body.mob.bl-staff .clinic .bl-acct .bl-chev{display:none}
+body.mob.bl-staff .clinic .c-body{position:relative}
+body.mob.bl-staff .clinic .c-side{display:block;position:absolute;left:0;top:0;bottom:0;z-index:5;width:min(300px,84vw);background:var(--bg);transform:translateX(-102%);transition:transform .22s var(--ease);opacity:1}
+body.mob.bl-staff .clinic.bl-drawer .c-side{transform:none}
+body.mob.bl-staff .clinic .c-body::after{content:'';position:absolute;inset:0;z-index:4;background:rgba(3,7,12,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+body.mob.bl-staff .clinic.bl-drawer .c-body::after{opacity:1;pointer-events:auto}
+html[data-theme=light] body.mob.bl-staff .clinic .c-side{background:#F7F8FA}
+body.mob.bl-staff .c-main{padding:18px 16px 48px}
+body.mob.bl-staff .clinic .sb-btn{display:grid}
+body.mob.bl-staff .clinic .c-side{box-shadow:none}
+body.mob.bl-staff .clinic.bl-drawer .c-side{box-shadow:20px 0 40px -20px rgba(0,0,0,.5)}
+body.mob.bl-staff .clinic .c-head{align-items:flex-start}
+body.mob.bl-staff .clinic .c-head>*{text-align:left}
+body.mob.bl-staff .clinic .k-week{min-width:0}
+
+@media (prefers-reduced-motion:reduce){.bl-menu,.bl-toast,.bl-dlg[open],body.mob.bl-staff .clinic .c-side{transition:none;animation:none}}
