@@ -1809,6 +1809,10 @@ body,.clinic{font-feature-settings:normal}
 .c-mhist li p{margin-top:1px;color:var(--ink-2)}
 .c-mhist li.cur p{color:var(--ink)}
 .hd-top{align-items:center}
+.hd-brand{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.hd-brand .bl-mark{height:15px;width:auto}
+.hd-brand .wm{font-size:16px}
+.hd-brand+.hd-date{display:block;margin-top:9px}
 .hd-av{width:40px;height:40px;font-size:14px;margin-top:0}
 </style>
 <meta name="robots" content="noindex">
@@ -2906,7 +2910,7 @@ function leadersSVG() {
 }
 function todayHTML() {
   return `
-  <div class="hd"><div class="hd-top"><div class="grow"><span class="hd-date">Sat, Nov 7</span><div id="hdPhase">${phaseHeadHTML()}</div></div><button class="avatar hd-av" data-act="profile" aria-label="Profile">${ATHLETE.initials}</button></div></div>
+  <div class="hd"><div class="hd-top"><div class="grow"><div class="hd-brand"><svg class="bl-mark" viewBox="0 0 480 124" aria-hidden="true"><path d="M0 0H219L167 124H0Z" fill="currentColor"/><path d="M240 0H292L240 124H188Z" fill="var(--emerald)"/><path d="M313 0H480V124H261Z" fill="currentColor"/></svg><b class="wm">Baseline</b></div><span class="hd-date">Sat, Nov 7</span><div id="hdPhase">${phaseHeadHTML()}</div></div><button class="avatar hd-av" data-act="profile" aria-label="Profile">${ATHLETE.initials}</button></div></div>
   <div class="sk" id="streak">${streakHTML()}</div>
   <div id="ptCard">${ptCardHTML()}</div>
   <div class="hero" id="hero">
