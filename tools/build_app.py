@@ -9,7 +9,7 @@ apply exactly once, so a changed artifact fails loudly instead of shipping half-
 import pathlib, sys
 
 HEAD = """<meta name="robots" content="noindex">
-<meta name="theme-color" content="#070C13">
+<meta name="theme-color" content="#0B0B0C">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="theme.js"></script>
 <script src="auth.js"></script>

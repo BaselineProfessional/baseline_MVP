@@ -8,7 +8,7 @@ window.BL_THEME = (() => {
   function resolved(p = pref()) { return p === 'system' ? (mq && mq.matches ? 'light' : 'dark') : p; }
   function apply() {
     const t = resolved(); root.dataset.theme = t; root.style.colorScheme = t;
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#F6F7F9' : '#070C13';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#FBFAF7' : '#0B0B0C';
     subs.forEach(f => f(t));
   }
   function set(p) { try { localStorage.setItem(KEY, p); } catch (e) {} apply(); }

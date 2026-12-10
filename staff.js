@@ -182,7 +182,7 @@
 
     /* theme changes */
     const applyTheme = t => {
-      $$('#cZg stop').forEach(s => s.setAttribute('stop-color', t === 'light' ? '#3A4655' : '#E8EDF2'));
+      $$('#cZg stop').forEach(s => s.setAttribute('stop-color', t === 'light' ? '#3A3936' : '#EDECE9'));
       paintThemeBtn(); rerender();
     };
     BL_THEME.onChange(applyTheme);

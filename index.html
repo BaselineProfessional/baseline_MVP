@@ -5,30 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in to Baseline</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#070C13">
+<meta name="theme-color" content="#0B0B0C">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#070C13;--panel:#0B121B;--raise:#101925;--line:#1C2836;--line-2:#2B3B4E;--ink:#E8EDF2;--ink-2:#93A3B5;--ink-3:#66778A;--btn:#E8EDF2;--on-btn:#070C13;--err:#E2786E;--err-bg:rgba(226,120,110,.1);--ring:#6FA0D0;--mark:#1B2838;--mark-ink:#E8EDF2}
-  html[data-theme=light]{--bg:#FFFFFF;--panel:#F3F5F8;--raise:#FFFFFF;--line:#E3E8ED;--line-2:#CDD5DE;--ink:#16202B;--ink-2:#556172;--ink-3:#7A8697;--btn:#16202B;--on-btn:#FFFFFF;--err:#B7443A;--err-bg:#FBEDEB;--ring:#3B74B3;--mark:#16202B;--mark-ink:#FFFFFF}
+  :root{--bg:#0B0B0C;--panel:#111112;--raise:#171718;--line:#232325;--line-2:#343437;--ink:#EFECE6;--ink-2:#A19F99;--ink-3:#77756F;--btn:#377858;--on-btn:#FFFFFF;--err:#E2786E;--err-bg:rgba(226,120,110,.1);--ring:#4E9C76;--emerald:#377858}
+  html[data-theme=light]{--bg:#FBFAF7;--panel:#EEECE7;--raise:#FFFFFF;--line:#E2DFD8;--line-2:#CFCBC3;--ink:#0B0B0C;--ink-2:#57554F;--ink-3:#7A776F;--btn:#377858;--on-btn:#FFFFFF;--err:#B7443A;--err-bg:#FBEDEB;--ring:#377858}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
-  body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .wrap{min-height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
 
   /* left: what the product is */
   .side{position:relative;overflow:hidden;border-right:1px solid var(--line);padding:36px 48px;display:flex;flex-direction:column;justify-content:space-between;background:var(--panel)}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.015em}
-  .brand svg{width:28px;height:28px;flex:none}
+  .brand{display:flex;align-items:center;gap:14px;color:var(--ink)}
+  .brand .mk{width:68px;height:auto;flex:none}
+  .wm{font-family:'Oswald','Arial Narrow',sans-serif;font-weight:700;font-size:17px;letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;line-height:1}
   .lede{max-width:460px}
-  .lede h1{font-weight:600;font-size:38px;line-height:1.1;letter-spacing:-.025em}
+  .lede h1{font-weight:600;font-size:38px;line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
   .lede>p{color:var(--ink-2);font-size:16px;line-height:1.55;margin-top:14px;max-width:420px}
   .card{margin-top:32px;border-radius:14px;background:var(--raise);box-shadow:0 0 0 1px var(--line),0 24px 48px -28px rgba(0,0,0,.45);overflow:hidden}
   .card-h{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
-  .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:color-mix(in srgb,#3E9B6B 18%,var(--raise));box-shadow:inset 0 0 0 1px color-mix(in srgb,#3E9B6B 45%,transparent)}
+  .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:color-mix(in srgb,#377858 20%,var(--raise));box-shadow:inset 0 0 0 1px color-mix(in srgb,#377858 50%,transparent)}
   .card-h .av{display:grid;margin:0;font-size:12px;color:var(--ink)}
   .card-h b{display:block;font-size:14.5px;font-weight:600}
   .card-h span{display:block;font-size:12.5px;color:var(--ink-2);margin-top:1px}
@@ -48,7 +49,7 @@
   .tbtn:hover{background:var(--panel);color:var(--ink)}
   .tbtn svg{width:18px;height:18px}
   form{width:100%;max-width:368px}
-  form h2{font-size:26px;font-weight:600;letter-spacing:-.015em}
+  form h2{font-size:26px;font-weight:600;letter-spacing:-.02em}
   form .sub{color:var(--ink-2);font-size:14.5px;margin-top:6px}
   label{display:block;font-size:13.5px;font-weight:500;color:var(--ink);margin:24px 0 7px}
   input{width:100%;height:46px;border-radius:10px;border:1px solid var(--line-2);background:var(--raise);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;outline:none;transition:border-color .15s,box-shadow .15s}
@@ -62,7 +63,8 @@
   .caps{display:none;margin-top:7px;font-size:12.5px;color:var(--ink-2)}
   .caps.on{display:block}
   .go{position:relative;width:100%;height:48px;margin-top:28px;border-radius:10px;background:var(--btn);color:var(--on-btn);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .15s,transform .05s}
-  .go:hover{opacity:.92}
+  .go:hover{background:#2F6B4E}
+  .go:hover:disabled{background:var(--btn)}
   .go:active{transform:translateY(1px)}
   .go:disabled{opacity:.7;cursor:default}
   .spin{display:none;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
@@ -85,7 +87,7 @@
 <body>
 <div class="wrap">
   <aside class="side">
-    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--mark)"/><path d="M7 21.5c3-6.5 5.2-11 8-11s4 6 6.2 6 2.8-2.2 3.8-4" fill="none" stroke="var(--mark-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 25h18" stroke="#3E9B6B" stroke-width="2.6" stroke-linecap="round"/></svg>Baseline</div>
+    <div class="brand"><svg class="mk" viewBox="0 0 480 124" aria-hidden="true"><path d="M0 0H219L167 124H0Z" fill="currentColor"/><path d="M240 0H292L240 124H188Z" fill="#377858"/><path d="M313 0H480V124H261Z" fill="currentColor"/></svg><span class="wm">Baseline</span></div>
     <div class="lede">
       <h1>One picture of every athlete’s return.</h1>
       <p>Clinicians see the full recovery. Coaches see who is available and when. Each role sees only what it needs.</p>
@@ -102,7 +104,7 @@
     <div class="foot">Demo environment. Every athlete and number is simulated.</div>
   </aside>
   <main>
-    <div class="brand mbrand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--mark)"/><path d="M7 21.5c3-6.5 5.2-11 8-11s4 6 6.2 6 2.8-2.2 3.8-4" fill="none" stroke="var(--mark-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 25h18" stroke="#3E9B6B" stroke-width="2.6" stroke-linecap="round"/></svg>Baseline</div>
+    <div class="brand mbrand"><svg class="mk" viewBox="0 0 480 124" aria-hidden="true"><path d="M0 0H219L167 124H0Z" fill="currentColor"/><path d="M240 0H292L240 124H188Z" fill="#377858"/><path d="M313 0H480V124H261Z" fill="currentColor"/></svg><span class="wm">Baseline</span></div>
     <button class="tbtn" id="theme" type="button"></button>
     <form id="f" novalidate>
       <h2>Sign in</h2>
