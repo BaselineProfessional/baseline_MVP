@@ -10,7 +10,9 @@ import pathlib, sys
 
 HEAD = """<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0B0C">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="icon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <script src="theme.js"></script>
 <script src="auth.js"></script>
 <script>if (!BL_AUTH.read()) location.replace('./'); else document.documentElement.classList.add('bl-wait');</script>
