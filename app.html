@@ -4540,20 +4540,20 @@ const Clinic = (() => {
         ${c.flags.length ? c.flags.map((x, i) => x.done ? `<div class="c-flag done"><span class="c-flag-bar" style="background:var(--line-2)"></span><div class="grow"><div class="row between"><b>${x.title}</b><span class="c-src">${x.src}</span></div><div class="c-resp">${I.check.replace('width="16" height="16"', 'width="13" height="13"')}${x.done}</div></div></div>`
           : `<div class="c-flag"><span class="c-flag-bar" style="background:${GRAD.at(.46)}"></span><div class="grow"><div class="row between"><b>${x.title}</b><span class="c-src">${x.src}</span></div><p class="c-detail">${x.detail}</p>
             <div class="c-actions"><button class="c-btn" data-cact="pDone" data-i="${i}" data-v="You replied">Reply</button><button class="c-btn" data-cact="pDone" data-i="${i}" data-v="Marked reviewed">Mark reviewed</button></div></div></div>`).join('') : '<p class="c-note" style="margin-top:0">Nothing open.</p>'}</section>
+      <section class="c-sec"><div class="c-sec-h"><h2>Adherence</h2><span class="c-src">Nov 2 to 7</span></div>
+          <div class="c-adh-g"><table class="c-table c-adh"><thead><tr><th></th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>
+          ${c.adh.rows.map(([l, v, t]) => `<tr><td>${l}</td>${v.map(x => `<td><i class="c-sq ${x ? 'on' : 'miss'}"></i></td>`).join('')}<td>${t ? '<i class="c-sq on"></i>' : '<span class="c-src">due</span>'}</td></tr>`).join('')}</tbody></table>
+          </div></section>
+      <section class="c-sec"><div class="c-sec-h"><h2>Plan</h2><span class="c-src">Updated ${c.last}. Changes go to ${first} as you make them.</span></div>
+        <table class="c-table c-plan c-plan2"><thead><tr><th>Exercise</th><th>Prescription</th></tr></thead><tbody>${c.plan.map(([n, r]) => `<tr><td>${n}</td><td><input class="c-input" value="${esc(r)}"></td></tr>`).join('')}</tbody></table>
+        <div class="c-lbl" style="margin-top:12px">Note to ${first}</div><textarea class="c-input" rows="2" style="margin-top:4px">${esc(c.note)}</textarea></section>
       <section class="c-sec"><div class="c-sec-h"><h2>Milestone review</h2><span class="c-src">${c.crit.title}</span></div>
           ${c.crit.items.map(([l, v, ok]) => `<div class="c-crit"><i class="c-mk ${ok ? 'ok' : ''}">${ok ? I.check.replace('width="16" height="16"', 'width="11" height="11"') : ''}</i><span class="grow">${l}<span class="c-src" style="display:block">${v}</span></span><b class="${ok ? 'c-ok' : 'c-no'}">${ok ? 'Met' : 'Not met'}</b></div>`).join('')}
           <div class="c-actions"><button class="c-btn pri" data-cact="pAdv">${c.crit.btn}</button></div></section>
       <section class="c-sec"><div class="c-sec-h"><h2>Trends</h2><span class="c-src">Daily, since Oct 24</span></div>
         ${otherTrends(f)}</section>
-      <section class="c-sec"><div class="c-sec-h"><h2>Adherence</h2><span class="c-src">Nov 2 to 7</span></div>
-          <div class="c-adh-g"><table class="c-table c-adh"><thead><tr><th></th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>
-          ${c.adh.rows.map(([l, v, t]) => `<tr><td>${l}</td>${v.map(x => `<td><i class="c-sq ${x ? 'on' : 'miss'}"></i></td>`).join('')}<td>${t ? '<i class="c-sq on"></i>' : '<span class="c-src">due</span>'}</td></tr>`).join('')}</tbody></table>
-          </div></section>
         <section class="c-sec"><div class="c-sec-h"><h2>Wearable insights</h2><span class="c-src">${c.wear ? 'Whoop, synced 7:02 AM' : ''}</span></div>
           ${c.wear ? '<div class="c-wear">' + wearInsightsRows(c.wear) + '</div>'  : '<p class="c-note" style="margin-top:0">No wearable connected.</p>'}</section>
-      <section class="c-sec"><div class="c-sec-h"><h2>Plan</h2><span class="c-src">Updated ${c.last}. Changes go to ${first} as you make them.</span></div>
-        <table class="c-table c-plan c-plan2"><thead><tr><th>Exercise</th><th>Prescription</th></tr></thead><tbody>${c.plan.map(([n, r]) => `<tr><td>${n}</td><td><input class="c-input" value="${esc(r)}"></td></tr>`).join('')}</tbody></table>
-        <div class="c-lbl" style="margin-top:12px">Note to ${first}</div><textarea class="c-input" rows="2" style="margin-top:4px">${esc(c.note)}</textarea></section>
       <section class="c-sec"><div class="c-sec-h"><h2>Test results</h2><span class="c-src">Entered by you</span></div>
         <table class="c-table"><thead><tr><th>Test</th><th>Latest</th><th>Previous</th><th>Date</th><th>Method</th></tr></thead><tbody>
         ${c.tests.map(([n, l, p, d, m]) => `<tr><td>${n}</td><td><b>${l}</b></td><td>${p}</td><td>${d}</td><td class="c-src">${m}</td></tr>`).join('')}</tbody></table></section>`;
@@ -4570,11 +4570,11 @@ const Clinic = (() => {
       ${glanceHTML()}
       <section class="c-sec c-flags"><div class="c-sec-h"><h2>Needs your response</h2><span class="c-src">${openFlags.length} open</span></div>
         ${S.flags.map(flagHTML).join('')}</section>
+      <section class="c-sec">${adherenceHTML()}</section>
+      <section class="c-sec">${planHTML()}</section>
       <section class="c-sec">${milestoneHTML()}</section>
       <section class="c-sec">${trendsHTML()}</section>
-      <section class="c-sec">${adherenceHTML()}</section>
       <section class="c-sec">${wearHTML()}</section>
-      <section class="c-sec">${planHTML()}</section>
       <section class="c-sec">${testsHTML()}</section>
       <section class="c-sec">${scaleHTML()}</section>
       <section class="c-sec c-last ${chatFull ? 'c-chat-full' : ''}">${coachMsgHTML()}</section>`;
