@@ -1888,6 +1888,27 @@ body,.clinic{font-feature-settings:normal}
 .c-fvp .c-chip{background:var(--bg)}
 .c-fvp .c-actions{margin-top:10px}
 body.mob .c-fvp-g{grid-template-columns:1fr}
+
+/* athlete: notes from Dr. Smith */
+.nt-who{display:flex;align-items:center;gap:12px}
+.nt-who .avatar{width:44px;height:44px;font-size:14px;background:color-mix(in srgb,var(--green) 18%,var(--raise-2));color:var(--ink)}
+.nt-g{margin-top:24px}
+.nt-gh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:var(--ink);margin-bottom:10px}
+.nt-gh em{font-style:normal;font-size:11.5px;font-weight:650;min-width:18px;height:18px;padding:0 6px;border-radius:9px;display:inline-grid;place-items:center;color:var(--on-chalk);background:var(--chalk)}
+.nt-list{display:flex;flex-direction:column;gap:18px}
+.nt-now .nt-list{gap:10px}
+.nt-it{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.nt-now .nt-it{padding:14px;border-radius:14px;background:var(--raise-2)}
+.nt-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.nt-now .nt-ic{background:color-mix(in srgb,var(--green) 18%,var(--raise-2))!important}
+.nt-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:34px;align-items:center}
+.nt-h b{font-size:15.5px;font-weight:600}
+.nt-h span{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+.nt-b p{font-size:14.5px;line-height:1.5;margin-top:0;color:var(--ink)}
+.nt-old .nt-b p{color:var(--ink-2)}
+.nt-pin{display:block;font-size:12px;color:var(--ink-3);margin-top:6px}
+.nt-g+.btn{margin-top:26px}
+.btn svg{flex:none}
 </style>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0B0C">
@@ -3310,16 +3331,33 @@ function openSess(sid) {
     { tall: sid === 'str', onClose: () => Demo.stop() });
 }
 function openNotes() {
-  const notes = [
-    ...S.inbox.slice().reverse().map(m => ({ when: `Today, ${m.time}`, kind: m.label, text: m.text })),
-    { when: S.plan.updated, kind: 'Plan note', text: S.plan.note },
-    { when: 'Thu, Nov 5', kind: 'Plan note', text: PT_NOTES.throw.text },
-    { when: 'Tue, Nov 3', kind: 'Visit note', text: `${PT_NOTES.visit.text} ${PT_NOTES.jog.text}` },
-    { when: 'Thu, Oct 29', kind: 'Message', text: PT_NOTES.swell.text }
+  /* grouped by what John should do with them: follow now, new today, earlier */
+  const NI = {
+    plan: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3.5h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>',
+    visit: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2 2 4-4"/></svg>',
+    video: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg>',
+    call: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg>',
+    msg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15v10h-9l-4.5 3.8V15.5h-1.5z"/></svg>'
+  };
+  const kindOf = k => /plan|throw/i.test(k) ? ['plan', 'var(--green)'] : /visit/i.test(k) ? ['visit', 'var(--sore)'] : /form|video/i.test(k) ? ['video', 'var(--amber)'] : /call/i.test(k) ? ['call', 'var(--ink-2)'] : ['msg', 'var(--ink-2)'];
+  const item = n => { const [ic, c] = kindOf(n.kind);
+    return `<div class="nt-it"><span class="nt-ic" style="color:${c};background:color-mix(in srgb,${c} 16%,var(--raise))">${NI[ic]}</span>
+      <div class="nt-b"><div class="nt-h"><b>${n.title || n.kind}</b><span>${n.when}</span></div><p>${esc(n.text)}</p>${n.pin ? `<span class="nt-pin">${n.pin}</span>` : ''}</div></div>`; };
+  const group = (title, list, cls, count) => list.length ? `<div class="nt-g ${cls}"><div class="nt-gh">${title}${count ? `<em>${list.length}</em>` : ''}</div><div class="nt-list">${list.map(item).join('')}</div></div>` : '';
+  const now = [
+    { kind: 'Plan note', title: 'Plan note', when: S.plan.noteSent ? `Today, ${S.plan.noteSent}` : S.plan.updated, text: S.plan.note, pin: 'Pinned to the top of your plan' },
+    { kind: 'Throw', title: 'Throwing limits', when: 'Thu, Nov 5', text: PT_NOTES.throw.text }
   ];
-  Sheet.open(`<div class="sheet-head"><div><div class="h2">Notes from Dr. Smith</div></div><button class="x-btn" data-act="closeSheet" aria-label="Close">${I.x}</button></div>
-    <div class="mt12">${notes.map(n => `<div class="msg-row"><div class="row between"><b>${n.kind}</b><span class="sub">${n.when}</span></div><p>${esc(n.text)}</p></div>`).join('')}</div>
-    <button class="btn ghost block mt16" data-act="message" data-id="smith">Message Dr. Smith</button>`, { tall: true });
+  const today = S.inbox.slice().reverse().map(m => ({ kind: m.label, title: m.label, when: m.time, text: m.text }));
+  const earlier = [
+    { kind: 'Visit note', title: 'Visit note', when: 'Tue, Nov 3', text: `${PT_NOTES.visit.text} ${PT_NOTES.jog.text}` },
+    { kind: 'Message', title: 'Message', when: 'Thu, Oct 29', text: PT_NOTES.swell.text }
+  ];
+  Sheet.open(`<div class="sheet-head"><div class="nt-who"><span class="avatar">SS</span><div><div class="h2">Notes from Dr. Smith</div><div class="sub mt4">Your physical therapist</div></div></div><button class="x-btn" data-act="closeSheet" aria-label="Close">${I.x}</button></div>
+    ${group('Follow now', now, 'nt-now')}
+    ${group('New today', today, 'nt-new', true)}
+    ${group('Earlier', earlier, 'nt-old')}
+    <button class="btn block mt24" data-act="message" data-id="smith">${NI.msg}Message Dr. Smith</button>`, { tall: true });
 }
 
 /* ---------- guided session ---------- */
