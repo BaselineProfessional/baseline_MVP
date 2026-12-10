@@ -2949,7 +2949,7 @@ function todayHTML() {
     <svg class="leaders" id="leaders">${leadersSVG()}</svg>
     <div class="lcol"><div id="leadRows" style="display:flex;flex-direction:column;flex:1">${leadRowsHTML()}</div></div>
   </div>
-  <button class="ask" data-act="ask"><span class="ask-ico">${I.ask}</span><span class="grow"><b>Ask about your knee</b><span class="s">Answers from your records only</span></span>${I.chev}</button>
+  <button class="ask" data-act="ask"><span class="ask-ico">${I.ask}</span><span class="grow"><b>Ask your recovery buddy</b><span class="s">AI answers from your records only</span></span>${I.chev}</button>
   <div class="sect"><div class="sect-head"><span class="h3">Today</span><button class="text-link" data-act="tab" data-tab="schedule">This week</button></div>
     <div class="tlist" id="todayList">${todayListHTML()}</div></div>`;
 }
@@ -4004,7 +4004,7 @@ function partHTML(p) {
   return `<div class="ad"><div class="ad-h">${p.h}</div>${p.rows.map(([k, v]) => `<div class="ad-r"><span>${k}</span><b>${v}</b></div>`).join('')}<div class="ad-s">${p.src}</div></div>`;
 }
 function openAsk() {
-  Sheet.open(`<div class="sheet-head"><div><div class="h2">Ask about your knee</div><div class="sub mt4">Answers come only from your records and Dr. Smith’s notes, word for word.</div></div><button class="x-btn" data-act="closeSheet" aria-label="Close">${I.x}</button></div>
+  Sheet.open(`<div class="sheet-head"><div><div class="h2">Ask your recovery buddy</div><div class="sub mt4">An AI assistant. Its answers come only from your records and Dr. Smith’s notes, word for word.</div></div><button class="x-btn" data-act="closeSheet" aria-label="Close">${I.x}</button></div>
     <div class="thread" id="thread"></div>
     <div class="q-list" id="qList">${askItems().map((x, i) => `<button class="q ${S.asked.has(i) ? 'used' : ''}" data-act="askQ" data-i="${i}">${x.q}</button>`).join('')}</div>
     <form class="ask-input" id="askForm"><input id="askText" placeholder="Ask something else" autocomplete="off"><button type="submit" aria-label="Ask">${I.send}</button></form>
