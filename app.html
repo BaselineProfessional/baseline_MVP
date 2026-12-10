@@ -1791,6 +1791,23 @@ body,.clinic{font-feature-settings:normal}
 @keyframes launch-in{from{opacity:0;transform:translateY(6px)}}
 @keyframes launch-out{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.launch{animation:launch-out .01s linear 1s forwards}.launch-in{animation:none}}
+
+/* ================= message editing and edit history ================= */
+.c-msg>.c-medit-btn{align-self:center;width:28px;height:28px;padding:0;border-radius:8px;display:grid;place-items:center;color:var(--ink-3);background:none;opacity:0;transition:opacity .15s,background .15s,color .15s;flex:none}
+.c-msg:hover>.c-medit-btn,.c-msg>.c-medit-btn:focus-visible{opacity:1}
+.c-msg>.c-medit-btn:hover{background:var(--raise-2);color:var(--ink)}
+@media (hover:none){.c-msg>.c-medit-btn{opacity:1}}
+.c-edited{font-size:12px;color:var(--ink-3);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;padding:0}
+.c-edited:hover,.c-edited[aria-expanded=true]{color:var(--ink)}
+.c-medit{display:block;width:100%;min-width:min(440px,58vw);margin-top:6px;resize:none;overflow:hidden;font-size:13.5px;line-height:1.45}
+.c-medit-a{display:flex;align-items:center;gap:8px;margin-top:8px}
+.c-medit-a .c-src{margin-right:auto;white-space:nowrap}
+.c-medit-a .c-btn{height:28px;padding:0 11px;font-size:12.5px}
+.c-mhist{list-style:none;margin:10px 0 2px;padding:10px 0 0;border-top:1px solid var(--line-2);display:flex;flex-direction:column;gap:9px}
+.c-msg .c-mhist li{display:block;text-align:left;padding:0;margin:0;background:none}
+.c-msg .c-mhist li>.c-src{display:block;width:auto;height:auto;padding:0;margin:0;border-radius:0;background:none;box-shadow:none;text-align:left;font-size:12px;line-height:1.4}
+.c-mhist li p{margin-top:1px;color:var(--ink-2)}
+.c-mhist li.cur p{color:var(--ink)}
 </style>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0B0C">
@@ -4183,10 +4200,55 @@ function coachThread() {
     { from: 'pt', text: 'Yes. Walkthroughs and meetings are fine. No running or cutting until his Nov 24 retest.', time: 'Wed Nov 4, 5:30 PM' }
   ]);
 }
+/* ================= the clinician and coach thread: your own messages can be edited, and every edit is kept ================= */
+const MSGED = { edit: null, open: new Set() };
+const PENCIL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+function msgHistHTML(m) {
+  const vers = [...m.hist, { text: m.text, at: m.editedAt, cur: true }];
+  return `<ol class="c-mhist" aria-label="Edit history">${vers.map((v, j) => `<li class="${v.cur ? 'cur' : ''}"><span class="c-src">${j === 0 ? `Original, sent ${v.at}` : `${v.cur ? 'Current' : 'Earlier edit'}, edited ${v.at}`}</span><p>${esc(v.text)}</p></li>`).join('')}</ol>`;
+}
 function threadHTML(me, act) {
   const who = { pt: ['SS', 'Dr. Smith'], coach: ['CD', 'Coach Dunn'] };
-  return `<div class="c-msgs">${coachThread().map(m => `<div class="c-msg ${m.from === me ? 'me' : ''}"><span class="avatar">${who[m.from][0]}</span><div><div class="c-msg-h"><b>${who[m.from][1]}</b><span class="c-src">${m.time}</span></div><p>${esc(m.text)}</p></div></div>`).join('')}</div>`;
+  return `<div class="c-msgs">${coachThread().map((m, i) => {
+    const mine = m.from === me, key = me + ':' + i, editing = MSGED.edit === key, hist = !!(m.hist && m.hist.length), open = hist && MSGED.open.has(key);
+    return `<div class="c-msg ${mine ? 'me' : ''}"><span class="avatar">${who[m.from][0]}</span><div><div class="c-msg-h"><b>${who[m.from][1]}</b><span class="c-src">${m.time}</span>${hist ? `<button class="c-edited" data-mhist="${key}" aria-expanded="${open}" title="${open ? 'Hide' : 'Show'} edit history">Edited</button>` : ''}</div>${editing
+      ? `<textarea class="c-input c-medit" data-mi="${i}" rows="2" aria-label="Edit your message">${esc(m.text)}</textarea><div class="c-medit-a"><span class="c-src">Enter to save, Esc to cancel</span><button class="c-btn" data-mcancel>Cancel</button><button class="c-btn pri" data-msave="${i}">Save</button></div>`
+      : `<p>${esc(m.text)}</p>`}${open ? msgHistHTML(m) : ''}</div>${mine && !editing ? `<button class="c-medit-btn" data-medit="${key}" aria-label="Edit message" title="Edit message">${PENCIL}</button>` : ''}</div>`;
+  }).join('')}</div>`;
 }
+function rerenderThreads() { if (window.Clinic) Clinic.render(); if (window.Coach) Coach.render(); }
+const fitTA = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+function startMsgEdit(key) {
+  MSGED.edit = key; rerenderThreads();
+  const ta = document.querySelector('.c-medit'); if (!ta) return;
+  fitTA(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+function saveMsgEdit(i) {
+  const ta = document.querySelector(`.c-medit[data-mi="${i}"]`); if (!ta) return;
+  const m = coachThread()[i], t = ta.value.trim();
+  if (!t) { ta.focus(); return; }
+  MSGED.edit = null;
+  if (t !== m.text) {
+    if (!m.hist) m.hist = [];
+    m.hist.push({ text: m.text, at: m.hist.length ? m.editedAt : m.time });
+    m.text = t; m.editedAt = simTime(); toast('Message edited');
+  }
+  rerenderThreads();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-medit],[data-msave],[data-mcancel],[data-mhist]'); if (!t) return;
+  e.preventDefault();
+  if (t.dataset.medit) startMsgEdit(t.dataset.medit);
+  else if (t.dataset.msave != null) saveMsgEdit(+t.dataset.msave);
+  else if (t.dataset.mcancel != null) { MSGED.edit = null; rerenderThreads(); }
+  else { const k = t.dataset.mhist; MSGED.open.has(k) ? MSGED.open.delete(k) : MSGED.open.add(k); rerenderThreads(); }
+});
+document.addEventListener('keydown', e => {
+  const ta = e.target.closest && e.target.closest('.c-medit'); if (!ta) return;
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); saveMsgEdit(+ta.dataset.mi); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); MSGED.edit = null; rerenderThreads(); }
+}, true);
+document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('c-medit')) fitTA(e.target); });
 const Clinic = (() => {
   let root, main, open = null; /* { id, mode } for the flag editor that's expanded */
   let addingTest = false, advancing = false;
