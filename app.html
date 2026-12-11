@@ -1812,13 +1812,12 @@ body,.clinic{font-feature-settings:normal}
 .c-mhist li p{margin-top:1px;color:var(--ink-2)}
 .c-mhist li.cur p{color:var(--ink)}
 .hd-top{align-items:center}
-.hd-brand{display:flex;align-items:center;gap:12px}
-.hd-tile{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;background:#18181A;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-.phone[data-theme=light] .hd-tile{background:#0B0B0C;box-shadow:none}
-.hd-tile .bl-mark{width:25px;height:auto;color:#EFECE6}
-.hd-st{display:flex;flex-direction:column;gap:3px;min-width:0}
-.hd-st .wm{font-size:13px;color:var(--ink)}
-.hd-st .hd-date{font-size:13px}
+.hd-top{align-items:flex-start}
+.hd-mk{height:36px;display:flex;align-items:center;color:var(--ink)}
+.hd-mk .bl-mark{width:38px;height:auto}
+.hd-day{font-family:var(--brand);font-weight:700;text-transform:uppercase;font-size:34px;line-height:1;letter-spacing:.01em;margin-top:10px;color:var(--ink)}
+.hd-day span{color:var(--ink-3)}
+.hd-top .hd-av{width:36px;height:36px;font-size:13px}
 
 /* Baseline Score card: larger type */
 .rsec-h b{font-size:17px}
@@ -3028,7 +3027,7 @@ function leadersSVG() {
 }
 function todayHTML() {
   return `
-  <div class="hd"><div class="hd-top"><div class="grow"><div class="hd-brand"><span class="hd-tile"><svg class="bl-mark" viewBox="0 0 302 124" aria-hidden="true"><path d="M0 0H130L78 124H0Z M224 0H302V124H172Z" fill="currentColor"/><path d="M151 0H203L151 124H99Z" fill="var(--emerald)"/></svg></span><span class="hd-st"><b class="wm">Baseline</b><span class="hd-date">Saturday, Nov 7</span></span></div><div id="hdPhase">${phaseHeadHTML()}</div></div><button class="avatar hd-av" data-act="profile" aria-label="Profile">${ATHLETE.initials}</button></div></div>
+  <div class="hd"><div class="hd-top"><div class="grow"><div class="hd-mk"><svg class="bl-mark" viewBox="0 0 302 124" role="img" aria-label="Baseline"><path d="M0 0H130L78 124H0Z M224 0H302V124H172Z" fill="currentColor"/><path d="M151 0H203L151 124H99Z" fill="var(--emerald)"/></svg></div><h1 class="hd-day">Saturday <span>Nov 7</span></h1><div id="hdPhase">${phaseHeadHTML()}</div></div><button class="avatar hd-av" data-act="profile" aria-label="Profile">${ATHLETE.initials}</button></div></div>
   <div class="sk" id="streak">${streakHTML()}</div>
   <div id="ptCard">${ptCardHTML()}</div>
   <div class="hero" id="hero">
