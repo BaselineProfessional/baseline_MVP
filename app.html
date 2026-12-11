@@ -1690,6 +1690,9 @@ body.mob .k-facts>div:nth-child(4){border-top:1px solid var(--line)}
 .note-sect .note-p{padding:2px 0 2px 14px;box-shadow:inset 2px 0 0 var(--line-2);line-height:1.55}
 .note-sect .note-date{margin-top:12px;padding-left:14px;font-size:12.5px}
 .note-sect+.next{margin-top:28px}
+.note-sect[data-act]{cursor:pointer;border-radius:4px;transition:opacity .15s}
+.note-sect[data-act]:active{opacity:.7}
+.note-sect[data-act]:focus-visible{outline:2px solid var(--chalk);outline-offset:4px}
 /* coach participation column: plain colored text, no pill (Kartik, Dec 2) */
 #coach .k-tag{padding:0;background:none;border-radius:0}
 /* round 63: recovery summary as a readable list, trend charts as separate cards */
@@ -1909,6 +1912,26 @@ body.mob .c-fvp-g{grid-template-columns:1fr}
 .nt-pin{display:block;font-size:12px;color:var(--ink-3);margin-top:6px}
 .nt-g+.btn{margin-top:26px}
 .btn svg{flex:none}
+
+/* recovery: tappable cards and their details */
+.ins-card[data-act]{cursor:pointer;transition:background .15s}
+.ins-card[data-act]:active{background:var(--raise-2)}
+.ins-card[data-act]:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+.ins-card .chev{margin-left:8px}
+.lv-tag{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:560;margin-top:8px}
+.lv-tag i{width:7px;height:7px;border-radius:50%;flex:none}
+.lv-viz{margin-top:18px;padding:14px 12px 10px;border-radius:14px;background:var(--bg)}
+.lv-viz .ins-viz{width:100%;height:auto;display:block}
+.lv-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.lv-t{padding:11px 12px;border-radius:12px;background:var(--raise-2);display:flex;flex-direction:column;gap:3px;min-width:0}
+.lv-t span{font-size:12px;color:var(--ink-2)}
+.lv-t b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.lv-t em{font-style:normal;font-size:11.5px;color:var(--ink-3);line-height:1.3}
+.lv-find{font-size:14.5px;line-height:1.55;margin-top:16px;color:var(--ink)}
+.lv-h{font-size:15px;font-weight:650;margin-top:20px}
+.lv-tips{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:9px}
+.lv-tips li{position:relative;padding-left:18px;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.lv-tips li::before{content:"";position:absolute;left:3px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--green)}
 </style>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0B0C">
@@ -3261,7 +3284,7 @@ function refreshPlan() {
     <div class="sect first-p"><div class="sect-head"><span class="h3">This week</span></div>
       <div class="wk-sum"><div>${N(wc.str, ' of 6')}<span class="sub">Strength sessions</span></div><div>${N(wc.mob, ' of 14')}<span class="sub">Stretch sessions</span></div></div>
       ${weekGridHTML()}</div>
-    <div class="sect note-sect"><div class="sect-head"><span class="h3">Note from Dr. Smith</span><button class="text-link" data-act="notes">See all notes</button></div>
+    <div class="sect note-sect" data-act="notes" role="button" tabindex="0" aria-label="Open all notes from Dr. Smith" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="sect-head"><span class="h3">Note from Dr. Smith</span><span class="text-link">See all notes</span></div>
       <p class="note-p">${esc(S.plan.note)}</p><div class="sub note-date">${S.plan.updated}</div></div>
     ${hero}
     ${S.plan.change ? `<div class="change">${I.flag}<span><b>${S.plan.change.by === 'rule' ? 'Dr. Smith’s rule applied' : `Changed by Dr. Smith, ${S.plan.change.time}`}</b>${esc(S.plan.change.text)}</span></div>` : ''}
@@ -3978,13 +4001,57 @@ function insightsHTML() {
   const all = [...insights(), fuel].sort((a, b) => (b.good ? -1 : (LEVER_PTS[b.name] || 0) + b.sev / 10) - (a.good ? -1 : (LEVER_PTS[a.name] || 0) + a.sev / 10));
   const levers = all.map(x => {
     const pts = LEVER_PTS[x.name], tag = x.good ? 'Holding it up' : pts ? `Up to +${pts}` : 'Minor', col = x.good ? 'var(--green)' : x.sev > .6 ? 'var(--red)' : x.sev > .35 ? 'var(--amber)' : 'var(--ink-2)';
-    return `<div class="metric rm ins-card"><span class="row between" style="display:flex"><span class="rm-h">${x.name}</span><span class="rstat lv-dot" style="color:${col}" aria-label="${tag}"><i style="background:${col}"></i></span></span>
+    return `<div class="metric rm ins-card" data-act="lever" data-k="${x.name}" role="button" tabindex="0" aria-label="${x.name}: more detail" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><span class="row between" style="display:flex"><span class="rm-h">${x.name}</span><span class="row" style="display:flex;align-items:center"><span class="rstat lv-dot" style="color:${col}" aria-label="${tag}"><i style="background:${col}"></i></span>${I.chev}</span></span>
       ${insVizHTML(x.viz)}</div>`;
   }).join('');
   return `<div class="rsec-h"><b>Today</b></div>
     <div class="rlast">${bsHeroHTML('bsG2')}${drv}</div>
     <div class="rsec-h"><b>What would raise it</b></div>
     <div class="rgroup">${levers}</div>`;
+}
+/* details for one 'What would raise it' card: bigger chart, the key numbers, what it means and what to do */
+function openLever(name) {
+  const fuel = { name: 'Fuel', sev: .5, viz: 'fuel', find: 'Under on protein and carbs for a strength day. Healthy fats are on target.' };
+  const x = [...insights(), fuel].find(i => i.name === name); if (!x) return;
+  const pts = LEVER_PTS[x.name], col = x.good ? 'var(--green)' : x.sev > .6 ? 'var(--red)' : x.sev > .35 ? 'var(--amber)' : 'var(--ink-2)';
+  const tag = x.good ? 'Holding your score up' : pts ? `Fixing this could add up to ${pts} point${pts === 1 ? '' : 's'}` : 'Small effect on your score';
+  const tile = (k, v, sub) => `<div class="lv-t"><span>${k}</span><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+  const WEAR = 'Whoop synced at 7:02 AM';
+  let tiles = [], note = '', tips = [], src = WEAR;
+  if (x.viz === 'bed') {
+    const bm = mean(BED14), inWin = BED14.filter(b => b >= 22.75 && b <= 23.75).length;
+    tiles = [tile('Last night', clock(BED14.at(-1))), tile('14-night average', clock(bm)), tile('Target', '11:15 PM', 'give or take 30 min')];
+    note = `${inWin} of 14 nights landed within 30 minutes of the 11:15 PM target.`;
+    tips = ['Same lights-out every night, weekends included.', 'Start winding down at 10:30 PM: screens off, lights low.', 'On a late night, still get up at your usual time.'];
+  } else if (x.viz === 'dur') {
+    const l7 = SLEEP.slice(-7), ok = l7.filter(v => v >= 8).length;
+    tiles = [tile('Last night', hm(SLEEP.at(-1))), tile('7-night average', hm(mean(l7))), tile('Recommended', '8 h or more')];
+    note = `${ok ? `${ok} of the last 7 nights` : 'None of the last 7 nights'} reached 8 hours. Muscle repair happens mostly in deep sleep, so short nights slow your rehab.`;
+    tips = ['Get in bed 45 minutes earlier.', 'Keep the room cool, dark and quiet.', 'On a short night, a 20-minute nap before 3 PM helps.'];
+  } else if (x.viz === 'hrv') {
+    const s = SERIES.hrv;
+    tiles = [tile('Last night', `${HRV.at(-1)} ms`), tile('7-night average', `${Math.round(mean(HRV.slice(-7)))} ms`), tile('Your usual', `${s.norm - s.band} to ${s.norm + s.band} ms`)];
+    note = 'Higher is better. It means your body is recovering well from training and rehab.';
+    tips = x.good ? ['Keep your sleep and fuel where they are.', 'A dip the night after a hard session is normal.'] : ['Fix sleep timing first. HRV usually follows.', 'Ease off intensity if it stays low for 3 days.'];
+  } else if (x.viz === 'rhr') {
+    const s = SERIES.rhr;
+    tiles = [tile('Last night', `${RHR.at(-1)} bpm`), tile('7-night average', `${Math.round(mean(RHR.slice(-7)))} bpm`), tile('Your usual', `${s.norm} bpm`, 'give or take 1 to 2')];
+    note = 'Lower is better. A higher resting heart rate can mean fatigue, dehydration or a late meal.';
+    tips = ['Drink water through the day, not all at night.', 'Finish dinner 2 to 3 hours before bed.', 'Tell Dr. Smith if it stays high for 3 days.'];
+  } else {
+    const pct = { Protein: 72, Carbs: 81, 'Healthy Fats': 95 };
+    tiles = MACROS.map(([, n, g]) => tile(n === 'Healthy Fats' ? 'Healthy fats' : n, `${Math.round(g * pct[n] / 100)} g`, `of ${g} g target`));
+    note = 'Strength days need more protein and carbs to rebuild the quad. Targets are set by Dr. Smith.';
+    tips = ['Protein at every meal, about 40 g each.', 'Add a protein shake after rehab.', 'Carbs 1 to 2 hours before your strength session.'];
+    src = 'From your fuel logs today';
+  }
+  Sheet.open(`<div class="sheet-head"><div><div class="sub">What would raise it</div><div class="h2 mt4">${x.name}</div><div class="lv-tag" style="color:${col}"><i style="background:${col}"></i>${tag}</div></div><button class="x-btn" data-act="closeSheet" aria-label="Close">${I.x}</button></div>
+    <div class="lv-viz">${insVizHTML(x.viz)}</div>
+    <div class="lv-tiles">${tiles.join('')}</div>
+    <p class="lv-find">${x.find}${note ? ' ' + note : ''}</p>
+    <div class="lv-h">What to do</div>
+    <ul class="lv-tips">${tips.map(t => `<li>${t}</li>`).join('')}</ul>
+    <div class="src mt16">${I.sync}<span>${src}</span></div>`);
 }
 function bsHeroHTML(gid = 'bsG') {
   const BS = [74, 68, 73, 76, 77, 74, 69], SC = BS.at(-1), bsCol = GRAD.at(.66), C = 2 * Math.PI * 40;
@@ -4000,7 +4067,7 @@ function recoveryHTML() {
   return `
   <div class="title-row"><h1 class="title">Recovery</h1></div>
   <div id="recIns">
-    <div class="src">${I.sync}<span>Whoop, check-ins, fuel and sessions</span></div>
+    <div class="src">${I.sync}<span>Whoop synced at 7:02 AM</span></div>
     ${insightsHTML()}</div>`;
 }
 function bindCharts() {
@@ -4181,6 +4248,7 @@ const A = {
   run: el => openRun(el.dataset.sid),
   sess: el => openSess(el.dataset.sid),
   notes: openNotes,
+  lever: el => openLever(el.dataset.k),
   logSet, nextEx,
   recSet: () => { S.run.phase = 'rec'; $('#runMain').classList.add('recording'); renderRun(); },
   recCancel: () => { clearInterval(recTick); Demo.stop(); $('#runMain').classList.remove('recording'); S.run.phase = 'work'; renderRun(); },
